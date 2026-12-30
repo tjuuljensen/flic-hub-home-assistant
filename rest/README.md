@@ -64,6 +64,20 @@ authoritative bridge version.
 | `VERIFY_CERTIFICATE_HOSTNAME` | `true` | Verifies the certificate hostname. |
 | `CUSTOM_CERTIFICATES_PEM` | Empty | Trusted PEM certificate(s). |
 
+### HTTPS handshake failures after a Home Assistant upgrade
+
+Home Assistant's **Modern v6** SSL profile requires TLS 1.3. A Flic Hub
+running firmware with TLS 1.3 disabled will fail the handshake before it
+can send the access token. See the [Flic developer's explanation](https://community.flic.io/post/22253).
+
+If Home Assistant serves HTTPS directly, go to **Settings → System → Network
+→ HTTP server → SSL profile** and select **Intermediate v6**. This profile
+accepts both TLS 1.2 and TLS 1.3. Save, then confirm the settings within
+five minutes of the restart. See [Home Assistant's HTTP settings](https://www.home-assistant.io/integrations/http/#http-server-settings).
+
+If a reverse proxy handles HTTPS for `HOME_ASSISTANT_URL`, allow TLS 1.2
+alongside TLS 1.3 on that proxy instead. Keep certificate verification enabled.
+
 ## Home Assistant interface
 
 Each action fires:
