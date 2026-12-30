@@ -109,6 +109,18 @@ automation:
           entity_id: light.living_room
 ```
 
+## Button timing
+
+From 1.3.0, the main button sensor includes `bridge_transport` (`REST`),
+`timestamp_edge` (`down` or `up`), `timestamp_ms` and `previous_timestamp_ms`.
+Each timestamp is the hub's `Date.now()` in milliseconds when its SDK callback
+ran. The previous timestamp refers to the preceding opposite edge on this button.
+Unknown times are null. Republishing the same state preserves the original times.
+
+Subtract consecutive hub timestamps to measure a press or a gap. Compare this
+interval with the corresponding Home Assistant state changes. A fixed clock
+offset cancels out. These intervals cannot establish one-way network latency.
+
 ## Optional blueprint
 
 The upstream Flic Button blueprint offers separate actions for single, double,

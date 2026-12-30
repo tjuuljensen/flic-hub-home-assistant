@@ -24,6 +24,18 @@ IDs remain stable when a button is renamed. State attributes retain `flic_name`,
 `button_address`, `hub_name`, and `hub_serial_number` for dashboards and
 templates.
 
+## Button timing
+
+From 2.0.0-mqtt.2, the main button sensor includes `bridge_transport` (`MQTT`),
+`timestamp_edge` (`down` or `up`), `timestamp_ms` and `previous_timestamp_ms`.
+Each timestamp is the hub's `Date.now()` in milliseconds when its SDK callback
+ran. The previous timestamp refers to the preceding opposite edge on this button.
+Unknown times are null. Republishing the same state preserves the original times.
+
+Subtract consecutive hub timestamps to measure a press or a gap. Compare this
+interval with the corresponding Home Assistant state changes. A fixed clock
+offset cancels out. These intervals cannot establish one-way network latency.
+
 ## Requirements
 
 - A Flic Hub with Flic Hub Studio/SDK access enabled.

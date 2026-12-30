@@ -39,8 +39,9 @@
  *   A Flic Hub with Hub Studio/SDK access, network access to Home Assistant,
  *   and a Home Assistant long-lived access token.
  *
- * Version: 1.2.0
+ * Version: 1.3.0
  * Changelog:
+ *   1.3.0 - Timestamp raw button transitions for timing comparisons.
  *   1.2.0 - Republish all button states periodically for Home Assistant restart
  *           recovery; add hub identity to states, events, and dashboard data.
  *   1.1.0 - Added Flic app names to events and state attributes, and refresh
@@ -107,7 +108,7 @@ const hubInfo = require("hubinfo");
 
 // This is the authoritative version of the bridge code copied to the hub.
 // Hub Studio's automatically generated module.json may keep version 1.0.0.
-const MODULE_VERSION = "1.2.0";
+const MODULE_VERSION = "1.3.0";
 const CLICK_SINGLE = "single";
 const CLICK_DOUBLE = "double";
 const CLICK_HOLD = "hold";
@@ -225,14 +226,16 @@ function registerButtonListeners() {
   });
 
   buttonManager.on("buttonDown", function (event) {
+    const timestampMs = Date.now();
     withButton(event.bdaddr, "buttonDown", function (button) {
-      setButtonState(button, STATE_ON);
+      setButtonState(button, STATE_ON, timestampMs);
     });
   });
 
   buttonManager.on("buttonUp", function (event) {
+    const timestampMs = Date.now();
     withButton(event.bdaddr, "buttonUp", function (button) {
-      setButtonState(button, STATE_OFF);
+      setButtonState(button, STATE_OFF, timestampMs);
     });
   });
 
@@ -292,19 +295,23 @@ function initializeButton(button) {
 }
 
 function refreshButtonStates(button) {
-  const buttonName = getButtonEntityName(button);
-  const state = Object.prototype.hasOwnProperty.call(buttonStateByButton, buttonName)
-    ? buttonStateByButton[buttonName]
-    : STATE_OFF;
-
-  sendButtonState(button, state);
+  sendButtonState(button);
   sendButtonBatteryState(button);
   sendButtonConnectivityState(button);
 }
 
-function setButtonState(button, state) {
-  buttonStateByButton[getButtonEntityName(button)] = state;
-  sendButtonState(button, state);
+function setButtonState(button, state, timestampMs) {
+  const key = getButtonEntityName(button);
+  const last = buttonStateByButton[key];
+  // Repeated reports of the same state must not move the start of a press or gap.
+  if (!timestampMs || !last || !last.timestamp_ms || last.state !== state) {
+    buttonStateByButton[key] = {
+      state: state,
+      timestamp_ms: timestampMs || null,
+      previous_timestamp_ms: timestampMs && last ? last.timestamp_ms : null
+    };
+  }
+  sendButtonState(button);
 }
 
 function syncAllButtonStates() {
@@ -342,13 +349,19 @@ function deleteButton(buttonReference) {
   );
 }
 
-function sendButtonState(button, state) {
+function sendButtonState(button) {
+  const sample = buttonStateByButton[getButtonEntityName(button)] || { state: STATE_OFF };
+  const payload = getButtonIdentityAttributes(button);
+  payload.bridge_transport = "REST";
+  payload.timestamp_ms = sample.timestamp_ms || null;
+  payload.previous_timestamp_ms = sample.previous_timestamp_ms || null;
+  payload.timestamp_edge = payload.timestamp_ms ? (sample.state === STATE_ON ? "down" : "up") : null;
   requestHomeAssistant(
     "POST",
     "/api/states/binary_sensor." + getButtonEntityName(button),
     {
-      state: state,
-      attributes: getButtonIdentityAttributes(button)
+      state: sample.state,
+      attributes: payload
     },
     "update button state"
   );

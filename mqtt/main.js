@@ -34,8 +34,9 @@
  *   Flic Hub Studio/SDK access, a reachable MQTT 3.1.1 broker, and Home
  *   Assistant with MQTT discovery enabled. This client uses plain TCP only.
  *
- * Version: 2.0.0-mqtt.1
+ * Version: 2.0.0-mqtt.2
  * Changelog:
+ *   2.0.0-mqtt.2 - Timestamp raw button transitions for timing comparisons.
  *   2.0.0-mqtt.1 - Initial single-file MQTT edition with discovery, native
  *                  devices, retained state, HA birth handling, and Last Will.
  *
@@ -103,7 +104,7 @@ const CONFIG = {
 const buttonManager = require("buttons");
 const hubInfo = require("hubinfo");
 
-const MODULE_VERSION = "2.0.0-mqtt.1";
+const MODULE_VERSION = "2.0.0-mqtt.2";
 const CLICK_SINGLE = "single";
 const CLICK_DOUBLE = "double";
 const CLICK_HOLD = "hold";
@@ -298,6 +299,11 @@ function registerButtonListeners() {
 
   buttonManager.on("buttonDisconnected", function (event) {
     withButton(event.bdaddr, "buttonDisconnected", function (button) {
+      // Preserve the last known state, but never time across a disconnect.
+      const key = getButtonKey(button);
+      if (buttonStateByButton[key]) {
+        buttonStateByButton[key] = { state: buttonStateByButton[key].state };
+      }
       rememberButton(button);
       publishButtonConnectivity(button);
     });
@@ -312,16 +318,16 @@ function registerButtonListeners() {
   buttonManager.on("buttonDeleted", removeButton);
 
   buttonManager.on("buttonDown", function (event) {
+    const timestampMs = Date.now();
     withButton(event.bdaddr, "buttonDown", function (button) {
-      buttonStateByButton[getButtonKey(button)] = STATE_ON;
-      publishButtonState(button);
+      setButtonState(button, STATE_ON, timestampMs);
     });
   });
 
   buttonManager.on("buttonUp", function (event) {
+    const timestampMs = Date.now();
     withButton(event.bdaddr, "buttonUp", function (button) {
-      buttonStateByButton[getButtonKey(button)] = STATE_OFF;
-      publishButtonState(button);
+      setButtonState(button, STATE_OFF, timestampMs);
     });
   });
 
@@ -425,9 +431,6 @@ function publishHubDiscovery() {
 function registerAndPublishButton(button) {
   const buttonKey = getButtonKey(button);
   rememberButton(button);
-  if (!Object.prototype.hasOwnProperty.call(buttonStateByButton, buttonKey)) {
-    buttonStateByButton[buttonKey] = STATE_OFF;
-  }
   if (!Object.prototype.hasOwnProperty.call(lastEventTimestampByButton, buttonKey)) {
     lastEventTimestampByButton[buttonKey] = Date.now() - CONFIG.EVENT_DEBOUNCE_MS;
   }
@@ -541,13 +544,29 @@ function publishButtonDiscovery(button) {
   publishJson(discoveryTopic("button_" + buttonKey), payload, true);
 }
 
+function setButtonState(button, state, timestampMs) {
+  const key = getButtonKey(button);
+  const last = buttonStateByButton[key];
+  // Repeated reports of the same state must not move the start of a press or gap.
+  if (!timestampMs || !last || !last.timestamp_ms || last.state !== state) {
+    buttonStateByButton[key] = {
+      state: state,
+      timestamp_ms: timestampMs || null,
+      previous_timestamp_ms: timestampMs && last ? last.timestamp_ms : null
+    };
+  }
+  publishButtonState(button);
+}
+
 function publishButtonState(button) {
   const buttonKey = getButtonKey(button);
-  publishJson(
-    getButtonTopics(buttonKey).state,
-    getStatePayload(button, buttonStateByButton[buttonKey] || STATE_OFF),
-    true
-  );
+  const sample = buttonStateByButton[buttonKey] || { state: STATE_OFF };
+  const payload = getStatePayload(button, sample.state);
+  payload.bridge_transport = "MQTT";
+  payload.timestamp_ms = sample.timestamp_ms || null;
+  payload.previous_timestamp_ms = sample.previous_timestamp_ms || null;
+  payload.timestamp_edge = payload.timestamp_ms ? (sample.state === STATE_ON ? "down" : "up") : null;
+  publishJson(getButtonTopics(buttonKey).state, payload, true);
 }
 
 function publishButtonBattery(button) {
