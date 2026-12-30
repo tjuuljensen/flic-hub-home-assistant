@@ -35,6 +35,12 @@ entity IDs while exposing different ownership and automation contracts.
 
 ## Update automations
 
+If you use the shared [Flic button gestures blueprint](../README.md#flic-button-gestures),
+keep your automation and verify the original button and connectivity entity IDs.
+For Native Flic, check that the main sensor reports `bridge_transport: MQTT`
+and `event.flic_<address>_action` updates when pressed. The trigger changes
+below apply to separate REST listeners.
+
 The MQTT edition does not fire the REST edition's global `flic_click` event.
 Replace each event trigger with the corresponding MQTT device trigger using
 Home Assistant's automation UI:

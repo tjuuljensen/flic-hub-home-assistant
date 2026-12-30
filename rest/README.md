@@ -123,6 +123,11 @@ offset cancels out. These intervals cannot establish one-way network latency.
 
 ## Optional blueprint
 
+[Import Flic button gestures](../README.md#flic-button-gestures) to use
+custom timings or the hub's native gestures with either edition.
+
+### Upstream REST blueprint
+
 The upstream Flic Button blueprint offers separate actions for single, double,
 and hold events. Its import URL is pinned to the reviewed upstream revision:
 

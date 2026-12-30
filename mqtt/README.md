@@ -174,7 +174,10 @@ discovery payloads, and current button data.
 
 ## Automations
 
-The easiest method is Home Assistant's automation UI:
+[Import Flic button gestures](../README.md#flic-button-gestures) to use
+custom timings or the hub's native gestures with either edition.
+
+To use MQTT device triggers directly in Home Assistant:
 
 1. Create an automation.
 2. Add a **Device** trigger.

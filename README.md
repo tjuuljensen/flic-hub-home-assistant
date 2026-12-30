@@ -13,7 +13,7 @@ only the transport and permissions model they prefer.
 | Credential on hub | Dedicated MQTT login; ACL-restricted when supported | Home Assistant administrator token |
 | Home Assistant representation | Registered hub/button devices and entities | Temporary state-machine entities |
 | Restart behavior | Retained discovery and states restore through MQTT | Hub republishes states periodically |
-| Button automations | MQTT device triggers and event entities | `flic_click` event and upstream blueprint |
+| Button automations | [Shared blueprint](#flic-button-gestures), device triggers and event entities | [Shared blueprint](#flic-button-gestures), `flic_click` event and upstream blueprint |
 | Encrypted transport | Not supported by the bundled Hub MQTT client | HTTP or HTTPS, including private CAs |
 
 ### MQTT edition - recommended when MQTT is available
@@ -32,6 +32,22 @@ It remains compact and compatible with existing `flic_click` automations, but
 Home Assistant requires the long-lived token owner to be an administrator.
 
 See [REST installation and configuration](rest/README.md).
+
+## Flic button gestures
+
+Both editions support the same automation blueprint. Select the main button
+sensor once and assign actions to the gestures you use. For example, a single
+tap can toggle a light and a hold can turn off the whole room.
+
+- **Custom timing** (default) supports one to five taps and a hold. Install
+  the [timing package](https://github.com/tjuuljensen/Home-Assistant-Contributions#use-a-flic-button)
+  first. The optional tester card helps you choose the gap and hold duration.
+- **Native Flic** uses the hub's single, double and hold events immediately.
+  It detects the active bridge automatically with REST 1.3.0 or MQTT
+  2.0.0-mqtt.2 or newer. The timing package is optional in this mode.
+
+[![Import Flic button gestures into Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/blueprints/flic_button/flic_button.yaml)
+[View the blueprint YAML](https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/blueprints/flic_button/flic_button.yaml)
 
 ## Repository layout
 
