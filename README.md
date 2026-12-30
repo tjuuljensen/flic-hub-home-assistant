@@ -33,6 +33,10 @@ Home Assistant requires the long-lived token owner to be an administrator.
 
 See [REST installation and configuration](rest/README.md).
 
+> [!NOTE]
+> If Home Assistant requires TLS 1.3, Flic Hubs with TLS 1.3 disabled in
+> firmware cannot connect. See the [TLS 1.2 workaround](rest/README.md#https-handshake-failures-after-a-home-assistant-upgrade).
+
 ## Flic button gestures
 
 Both editions support the same automation blueprint. Select the main button
