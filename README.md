@@ -40,7 +40,7 @@ sensor once and assign actions to the gestures you use. For example, a single
 tap can toggle a light and a hold can turn off the whole room.
 
 - **Custom timing** (default) supports one to five taps and a hold. Install
-  the [timing package](https://github.com/tjuuljensen/Home-Assistant-Contributions#use-a-flic-button)
+  the [timing package](https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/packages/flic_timing/README.md)
   first. The optional tester card helps you choose the gap and hold duration.
 - **Native Flic** uses the hub's single, double and hold events immediately.
   It detects the active bridge automatically with REST 1.3.0 or MQTT
@@ -48,6 +48,20 @@ tap can toggle a light and a hold can turn off the whole room.
 
 [![Import Flic button gestures into Home Assistant](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/blueprints/flic_button/flic_button.yaml)
 [View the blueprint YAML](https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/blueprints/flic_button/flic_button.yaml)
+
+## Flic timing tester
+
+If a double tap sometimes registers as two single taps, try the
+[Flic timing tester](https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/packages/flic_timing/README.md).
+The dashboard card shows how long you held the button, the gaps between
+presses and how much time you had to spare. Compare the hub and Home
+Assistant readings to see where a sequence split.
+
+<a href="https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/packages/flic_timing/README.md"><img src="https://raw.githubusercontent.com/tjuuljensen/Home-Assistant-Contributions/main/packages/flic_timing/images/double-tap.png" width="340" alt="Flic timing tester showing two taps with a 112 ms gap and 388 ms to spare."></a>
+
+Start with **Feedback only**. The tester works with either bridge and
+can run on its own. If you use the blueprint, copy your preferred values
+into **Custom timing settings**. Native Flic keeps the hub's timing.
 
 ## Repository layout
 

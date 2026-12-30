@@ -36,6 +36,11 @@ Subtract consecutive hub timestamps to measure a press or a gap. Compare this
 interval with the corresponding Home Assistant state changes. A fixed clock
 offset cancels out. These intervals cannot establish one-way network latency.
 
+[Install the Flic timing tester](https://github.com/tjuuljensen/Home-Assistant-Contributions/blob/main/packages/flic_timing/README.md)
+to see these intervals on a dashboard. Select **Any gesture** and
+**Feedback only**, then tap twice. The **MQTT (ms)** table shows the
+hub and Home Assistant readings for each press and gap.
+
 ## Requirements
 
 - A Flic Hub with Flic Hub Studio/SDK access enabled.
